@@ -54,6 +54,41 @@ export default function App() {
   const [dark, setDark] = useState(false)
   const clickAudio = useRef<AudioContext | null>(null)
   const cursor = useRef<HTMLDivElement>(null)
+  const scrollProgress = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (!entry.isIntersecting) return
+      entry.target.classList.add('is-revealed')
+      observer.unobserve(entry.target)
+    }), { threshold: 0.12, rootMargin: '0px 0px -7% 0px' })
+    const reveal = (root: ParentNode = document) => root.querySelectorAll<HTMLElement>('[data-scroll-reveal]:not(.is-revealed)').forEach((node, index) => {
+      node.style.setProperty('--reveal-delay', String(Math.min(index % 4, 3) * 75) + 'ms')
+      if (reducedMotion || !('IntersectionObserver' in window)) node.classList.add('is-revealed')
+      else observer.observe(node)
+    })
+    reveal()
+    const mutations = new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => {
+      if (node instanceof HTMLElement) reveal(node)
+    })))
+    mutations.observe(document.body, { childList: true, subtree: true })
+    return () => { mutations.disconnect(); observer.disconnect() }
+  }, [page])
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const max = document.documentElement.scrollHeight - window.innerHeight
+        const progress = max > 0 ? window.scrollY / max : 0
+        if (scrollProgress.current) scrollProgress.current.style.transform = 'scaleX(' + Math.min(1, Math.max(0, progress)) + ')'
+      })
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', update); window.removeEventListener('resize', update) }
+  }, [page])
   const pending = useRef<string | undefined>(undefined)
   const initialRouteRef = useRef(initialRoute)
 
@@ -421,7 +456,7 @@ export default function App() {
   }
 
   const card = (p: Product, index?: number, total?: number, row?: boolean, rotateImages = false) => (
-    <article className={`card ${p.soldOut ? 'sold' : ''}`}>
+    <article data-scroll-reveal className={`card ${p.soldOut ? 'sold' : ''}`}>
       <button className={`heart ${wish.includes(p.id) ? 'on' : ''}`} onClick={() => toggleWish(p.id)} aria-label="Wishlist">
         {Icon.heart}
       </button>
@@ -580,6 +615,7 @@ export default function App() {
     <div className={`app page-${page}`}>
       <a className="skip-link" href="#main-content">SKIP TO CONTENT</a>
       <div className="cursor" ref={cursor} />
+      <div className="scroll-progress" aria-hidden="true"><span ref={scrollProgress} /></div>
 
       {page === 'intro' && (
         <div className="intro">
@@ -621,20 +657,20 @@ export default function App() {
 
       {page === 'store' && (
         <main id="main-content" className="store shop-page">
-          <section className="shop-masthead">
-            <div className="shop-masthead-copy">
+          <section className="shop-masthead" data-scroll-reveal>
+            <div className="shop-masthead-copy" data-scroll-reveal>
               <div className="page-kicker">STREET / PRODUCT DATABASE / 001</div>
               <small>THE CURRENT ROTATION</small>
               <h1>SHOP<br /><span>ALL PIECES.</span></h1>
               <p>Explore the complete STREET catalogue. Filter by category, find your fit, and build your rotation.</p>
             </div>
-            <div className="shop-masthead-visual">
+            <div className="shop-masthead-visual" data-scroll-reveal>
               <video src={ASSETS.storeHero} autoPlay muted loop playsInline />
               <span>LIVE CATALOGUE / {catalogProducts.length} ITEMS</span>
             </div>
-            <div className="shop-stats"><span>{CATEGORIES.length} / CATEGORIES</span><span>{catalogProducts.length} / PRODUCTS</span><span>SCROLL TO EXPLORE ↓</span></div>
+            <div className="shop-stats" data-scroll-reveal><span>{CATEGORIES.length} / CATEGORIES</span><span>{catalogProducts.length} / PRODUCTS</span><span>SCROLL TO EXPLORE ↓</span></div>
           </section>
-              <section className="shop-categories">
+              <section className="shop-categories" data-scroll-reveal>
             <div className="section-head"><small>01 / FIND YOUR CATEGORY</small><span>CHOOSE A CATEGORY ↗</span></div>
             <div className="shop-category-list">
               {CATEGORIES.map((c,i) => (
@@ -646,7 +682,7 @@ export default function App() {
               ))}
             </div>
           </section>
-          <section className="shop-all">
+          <section className="shop-all" data-scroll-reveal>
             <div className="section-head"><small>02 / THE FULL ROTATION</small><span>{catalogProducts.length} PRODUCTS / BY CATEGORY</span></div>
             <div className="shop-grid">
               {visibleShopProducts.map((p,i) => <Fragment key={p.id}>{card(p,i+1,catalogProducts.length)}</Fragment>)}
@@ -661,7 +697,7 @@ export default function App() {
       {page === 'collections' && (
         <main id="main-content" className="collections-page">
           <div className="page-kicker">STREET / CURATED EDITS / 002</div>
-          <section className="collections-intro">
+          <section className="collections-intro" data-scroll-reveal>
             <small>NOT A PRODUCT LIST. A POINT OF VIEW.</small>
             <h1>THE<br /><span>COLLECTIONS.</span></h1>
             <p>Shop is the complete catalogue. Collections are curated edits — grouped by mood, purpose and the way pieces work together.</p>
@@ -674,7 +710,7 @@ export default function App() {
               { cat: 'T-SHIRTS', name: 'THE T-SHIRT COLLECTION', desc: 'Essential tees, clean graphics and daily staples.' },
               { cat: 'CAPS', name: 'THE CAPS COLLECTION', desc: 'Finishing pieces made to complete the STREET look.' },
             ] as const).map((edit, index) => (
-              <button className="edit-card" key={edit.cat} onClick={() => openCollection(edit.cat)}>
+              <button data-scroll-reveal className="edit-card" key={edit.cat} onClick={() => openCollection(edit.cat)}>
                 <div className="edit-card-art">
                   <Img
                     src={catalogProducts.find((product) => product.category === edit.cat)?.images[0]}
@@ -731,7 +767,7 @@ export default function App() {
 
       {page === 'product' && (
         <main id="main-content" className="pdp">
-          <div className="pdp-wrap">
+          <div className="pdp-wrap" data-scroll-reveal>
             <div className={`gallery ${galleryPaused ? 'is-paused' : ''}`} aria-label="Continuously moving horizontal product gallery">
               <div className="product-gallery-track">
                 {[...active.images, ...active.images].map((im, i) => (
@@ -796,7 +832,7 @@ export default function App() {
             </aside>
           </div>
           {outfitMarqueeProducts.length > 0 && (
-            <section className="complete-outfit">
+            <section className="complete-outfit" data-scroll-reveal>
               <div className="complete-outfit-head">
                 <div><small>STREET / STYLE THE PIECE</small><h2>COMPLETE YOUR OUTFIT<span>.</span></h2></div>
                 <p>MAKE THE LOOK YOURS — EXPLORE PIECES THAT WORK TOGETHER.</p>
@@ -815,17 +851,17 @@ export default function App() {
       {page === 'studio' && (
         <main id="main-content" className="studio-page">
           <div className="page-kicker">STREET / THE STUDIO / 003</div>
-          <section className="studio-hero">
+          <section className="studio-hero" data-scroll-reveal>
             <div className="studio-title"><small>AN INDEPENDENT STREETWEAR PROJECT</small><h1>BUILT<br />TO MOVE<br /><span>DIFFERENT.</span></h1></div>
             <div className="studio-visual"><div className="studio-orbit orbit-one" /><div className="studio-orbit orbit-two" /><LazyLogo3D className="studio-logo-3d" pose={{rx:.2,ry:.3,rz:0,s:1.15,x:0,y:0}} spin={.15} /><span>STREET / CREATIVE SYSTEM 001</span></div>
           </section>
-          <section className="studio-statement"><small>OUR POINT OF VIEW / 001</small><p>STREET is an independent space for considered everyday pieces. A visual language built around movement, utility and personal expression. No fixed uniform. Make the pieces your own.</p></section>
-          <section className="studio-grid">
+          <section className="studio-statement" data-scroll-reveal><small>OUR POINT OF VIEW / 001</small><p>STREET is an independent space for considered everyday pieces. A visual language built around movement, utility and personal expression. No fixed uniform. Make the pieces your own.</p></section>
+          <section className="studio-grid" data-scroll-reveal>
             <div><small>01 / DESIGN</small><h2>FORM<br />FOLLOWS<br />FUNCTION.</h2><p>Clear silhouettes, considered proportions and details that earn their place.</p></div>
             <div><small>02 / MOVEMENT</small><h2>MADE FOR<br />YOUR OWN<br />DIRECTION.</h2><p>Pieces designed to move between places, routines and different versions of you.</p></div>
             <div><small>03 / IDENTITY</small><h2>NO ONE<br />WAY TO<br />WEAR IT.</h2><p>STREET is a starting point. The final expression is always yours.</p></div>
           </section>
-          <div className="studio-end"><Logo className="studio-end-logo" /><span>END OF TRANSMISSION / STREET 001</span></div>
+          <div className="studio-end" data-scroll-reveal><Logo className="studio-end-logo" /><span>END OF TRANSMISSION / STREET 001</span></div>
           {footer()}
         </main>
       )}

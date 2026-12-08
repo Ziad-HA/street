@@ -2092,3 +2092,44 @@ body.dark .complete-outfit-track .card .mini-bag{background:var(--accent);color:
     transform:translateX(-50%) scale(.985);
   }
 }
+
+
+/* STREET premium scroll experience */
+.scroll-progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:500;pointer-events:none}
+.scroll-progress span{display:block;width:100%;height:100%;background:var(--accent,#c7ff00);transform:scaleX(0);transform-origin:left center;will-change:transform}
+[data-scroll-reveal]{opacity:0;transform:translate3d(0,34px,0) scale(.985);filter:blur(3px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1),filter .8s ease;transition-delay:var(--reveal-delay,0ms)}
+[data-scroll-reveal].is-revealed{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0);will-change:auto}
+.shop-masthead{isolation:isolate;min-height:clamp(430px,58vw,650px);height:auto;padding:clamp(42px,7vw,90px) 0 58px;gap:clamp(22px,5vw,72px)}
+.shop-masthead-copy h1{font-size:clamp(72px,11.5vw,164px);line-height:.72;letter-spacing:-.095em;text-wrap:balance}
+.shop-masthead-copy h1 span{display:inline-block;transition:color .45s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.shop-masthead-copy:hover h1 span{color:var(--fg);transform:translateX(10px)}
+.shop-masthead-copy p{max-width:360px;font-size:clamp(11px,.95vw,13px);line-height:1.9}
+.shop-masthead-visual{min-height:320px;max-height:500px;box-shadow:0 28px 70px #00000018;transition:transform .8s cubic-bezier(.2,.8,.2,1),box-shadow .8s}
+.shop-masthead-visual:hover{transform:translateY(-5px) scale(1.012);box-shadow:0 38px 90px #00000025}
+.shop-masthead-visual video{transition:transform 1.4s cubic-bezier(.2,.8,.2,1),filter .8s}
+.shop-masthead-visual:hover video{transform:scale(1.055);filter:saturate(.9) contrast(1.12)}
+.shop-categories,.shop-all{padding-top:clamp(42px,6vw,82px)}
+.shop-category-list{gap:12px;margin-top:24px}
+.shop-category-list button{min-height:clamp(130px,15vw,190px);padding:clamp(18px,2.5vw,30px);transition:background .35s,border-color .35s,transform .55s cubic-bezier(.2,.8,.2,1),box-shadow .55s}
+.shop-category-list button:hover{transform:translateY(-7px);box-shadow:0 20px 45px #00000012}
+.shop-category-list button strong{font-size:clamp(24px,3.2vw,43px);transition:letter-spacing .35s}
+.shop-category-list button:hover strong{letter-spacing:-.075em}
+.shop-grid{gap:clamp(22px,3vw,42px) clamp(12px,1.7vw,24px);margin-top:26px}
+.shop-grid .card{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.shop-grid .card:hover{transform:translateY(-6px)}
+.shop-grid .card-img{overflow:hidden;background:var(--chip)}
+.shop-grid .card-img .img{transition:transform .8s cubic-bezier(.2,.8,.2,1),filter .6s}
+.shop-grid .card:hover .card-img .img{transform:scale(1.055);filter:contrast(1.04)}
+.collections-intro{padding:clamp(64px,9vw,120px) 0 58px}
+.collections-intro h1{font-size:clamp(76px,12vw,164px);line-height:.7}
+.edit-card{overflow:hidden;transition:border-color .45s,transform .65s cubic-bezier(.2,.8,.2,1),box-shadow .65s}
+.edit-card:hover{transform:translateY(-6px);box-shadow:0 24px 60px #00000018}
+.edit-card-copy{min-height:112px}
+.pdp-wrap{gap:clamp(28px,5vw,76px)}
+.complete-outfit{padding-top:clamp(55px,8vw,100px)}
+.studio-hero{min-height:70vh;align-items:center}
+.studio-statement{padding-top:clamp(55px,9vw,110px);padding-bottom:clamp(55px,9vw,110px)}
+.studio-grid>div{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.studio-grid>div:hover{transform:translateY(-7px)}
+@media(max-width:760px){[data-scroll-reveal]{transform:translate3d(0,22px,0) scale(.99);filter:none;transition-duration:.62s}.shop-masthead{min-height:0;padding:34px 0 54px;gap:26px}.shop-masthead-copy h1{font-size:clamp(66px,17vw,112px)}.shop-masthead-visual{min-height:260px;height:58vw;max-height:390px}.shop-stats{gap:12px;flex-wrap:wrap;font-size:6px}.shop-category-list{gap:8px}.shop-category-list button{min-height:122px;padding:14px}.shop-grid{gap:25px 10px}.collections-intro{padding:48px 0 34px}.collections-intro h1{font-size:clamp(66px,16vw,112px)}}
+@media(prefers-reduced-motion:reduce){[data-scroll-reveal],[data-scroll-reveal].is-revealed{opacity:1;transform:none;filter:none;transition:none;will-change:auto}.scroll-progress span{box-shadow:none}.shop-masthead-visual,.shop-masthead-visual video,.shop-category-list button,.shop-grid .card,.shop-grid .card-img .img,.edit-card,.studio-grid>div{transition:none}}
