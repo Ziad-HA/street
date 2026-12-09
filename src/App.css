@@ -772,7 +772,7 @@ body.dark .complete-outfit-track .card .mini-bag{background:var(--accent);color:
 .size-guide-page-table>div{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:18px 12px;border-bottom:1px solid var(--line);font-size:9px;letter-spacing:.1em}
 .size-guide-page-table>div:first-child{color:var(--mut);font-size:7px}
 .checkout-summary{max-width:760px;margin:34px 0 90px;border:1px solid var(--line);padding:20px}
-.checkout-summary>div{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:9px;letter-spacing:.08em}
+.checkout-summary>div:not(.checkout-totals):not(.checkout-coupon):not(.checkout-form-head):not(.checkout-line){display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:9px;letter-spacing:.08em}
 .checkout-summary .img{width:64px;aspect-ratio:.8;background-size:cover;background-position:center;background-color:var(--chip)}
 .checkout-summary>footer{display:flex;justify-content:space-between;padding:20px 0;font-size:10px;letter-spacing:.12em}
 .checkout-summary>button{width:100%;padding:16px;background:var(--fg);color:var(--bg);font-size:8px;letter-spacing:.15em;opacity:.45;cursor:not-allowed}
@@ -914,8 +914,8 @@ body.dark .complete-outfit-track .card .mini-bag{background:var(--accent);color:
   .outfit-choices section>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .outfit-choices section button{min-width:0}
   .checkout-summary{padding:12px;margin:20px 0 54px}
-  .checkout-summary>div{grid-template-columns:56px minmax(0,1fr);gap:10px;font-size:9px}
-  .checkout-summary>div b{grid-column:2}
+  .checkout-summary>div:not(.checkout-totals):not(.checkout-coupon):not(.checkout-form-head):not(.checkout-line){grid-template-columns:56px minmax(0,1fr);gap:10px;font-size:9px}
+  .checkout-summary>div:not(.checkout-totals):not(.checkout-coupon):not(.checkout-form-head):not(.checkout-line) b{grid-column:2}
   .checkout-summary .img{width:56px;grid-row:span 2}
   .admin-login{width:100%;padding:16px;margin:20px 0 56px}
   .admin-login input{min-height:46px;font-size:16px}
@@ -2142,3 +2142,14 @@ body.dark .complete-outfit-track .card .mini-bag{background:var(--accent);color:
  .card-quick-view{bottom:auto;top:8px;left:6px}
 }
 @media(hover:none){.card-quick-view{bottom:auto;top:8px;left:6px}}
+
+@media(max-width:760px){
+  .checkout-totals footer strong{font-size:clamp(20px,7vw,28px);text-align:right;line-height:1;overflow-wrap:anywhere}
+  .checkout-coupon>label{font-size:8px}
+  .checkout-totals p b{text-align:right;overflow-wrap:anywhere}
+}
+@media(max-width:760px){
+  .checkout-totals p b{max-width:none;white-space:nowrap;overflow-wrap:normal}
+  .checkout-totals p span,.checkout-totals footer>span{overflow-wrap:normal;white-space:nowrap}
+  .checkout-totals footer strong{white-space:normal;font-size:clamp(18px,6vw,26px);line-height:1.05}
+}
