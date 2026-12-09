@@ -17,6 +17,7 @@ import {
 import { pathForPage, productSlug, routeFromLocation } from './utils/routing'
 import { Img, LazyLogo3D, Logo, Pay, RotatingProductImage } from './components/Shared'
 import { Icon } from './components/icons'
+import { useScrollReveal } from './useScrollReveal'
 
 const AdminPage = lazy(() => import('./pages/AdminPage'))
 const AccountPage = lazy(() => import('./pages/AccountPage'))
@@ -91,6 +92,8 @@ export default function App() {
   }, [page])
   const pending = useRef<string | undefined>(undefined)
   const initialRouteRef = useRef(initialRoute)
+  const appRef = useRef<HTMLDivElement>(null)
+  useScrollReveal(appRef)
 
   useEffect(() => {
     if (!quickView) return
@@ -510,7 +513,7 @@ export default function App() {
       <header className="hdr">
         <button className="mobile-menu-toggle" onClick={() => setMenu(true)} aria-label="Open navigation">☰</button>
       <div className="hdr-logo" onClick={() => go('hero')} aria-label="STREET home">
-          <LazyLogo3D pose={{ rx: 0.08, ry: 0, rz: 0, s: 1, x: 0, y: 0 }} spin={0.95} fov={30} />
+          <LazyLogo3D pose={{ rx: 0.08, ry: 0, rz: 0, s: 1, x: 0, y: 0 }} scrollSpin fov={30} />
         </div>
         <nav>
           {NAV.map((n) => (
@@ -612,7 +615,7 @@ export default function App() {
 
 
   return (
-    <div className={`app page-${page}`}>
+    <div ref={appRef} className={`app page-${page}`}>
       <a className="skip-link" href="#main-content">SKIP TO CONTENT</a>
       <div className="cursor" ref={cursor} />
       <div className="scroll-progress" aria-hidden="true"><span ref={scrollProgress} /></div>
@@ -853,7 +856,7 @@ export default function App() {
           <div className="page-kicker">STREET / THE STUDIO / 003</div>
           <section className="studio-hero" data-scroll-reveal>
             <div className="studio-title"><small>AN INDEPENDENT STREETWEAR PROJECT</small><h1>BUILT<br />TO MOVE<br /><span>DIFFERENT.</span></h1></div>
-            <div className="studio-visual"><div className="studio-orbit orbit-one" /><div className="studio-orbit orbit-two" /><LazyLogo3D className="studio-logo-3d" pose={{rx:.2,ry:.3,rz:0,s:1.15,x:0,y:0}} spin={.15} /><span>STREET / CREATIVE SYSTEM 001</span></div>
+            <div className="studio-visual"><div className="studio-orbit orbit-one" /><div className="studio-orbit orbit-two" /><LazyLogo3D className="studio-logo-3d" pose={{rx:.2,ry:.3,rz:0,s:1.15,x:0,y:0}} scrollSpin /><span>STREET / CREATIVE SYSTEM 001</span></div>
           </section>
           <section className="studio-statement" data-scroll-reveal><small>OUR POINT OF VIEW / 001</small><p>STREET is an independent space for considered everyday pieces. A visual language built around movement, utility and personal expression. No fixed uniform. Make the pieces your own.</p></section>
           <section className="studio-grid" data-scroll-reveal>
