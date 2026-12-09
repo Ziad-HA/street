@@ -62,7 +62,11 @@ export function useScrollReveal(root: RefObject<HTMLElement | null>) {
         }))
       }
 
-      const mutations = new MutationObserver(scan)
+      let scanFrame = 0
+      const mutations = new MutationObserver(() => {
+        if (scanFrame) return
+        scanFrame = requestAnimationFrame(() => { scanFrame = 0; scan() })
+      })
       mutations.observe(el, { childList: true, subtree: true })
       // Keep trigger positions correct when the page height changes.
       const resize = new ResizeObserver(() => {
@@ -73,6 +77,7 @@ export function useScrollReveal(root: RefObject<HTMLElement | null>) {
       scan()
 
       return () => {
+        cancelAnimationFrame(scanFrame)
         mutations.disconnect()
         resize.disconnect()
         window.clearTimeout(refreshTimer)

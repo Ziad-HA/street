@@ -2133,3 +2133,12 @@ body.dark .complete-outfit-track .card .mini-bag{background:var(--accent);color:
 .studio-grid>div:hover{transform:translateY(-7px)}
 @media(max-width:760px){[data-scroll-reveal]{transform:translate3d(0,22px,0) scale(.99);filter:none;transition-duration:.62s}.shop-masthead{min-height:0;padding:34px 0 54px;gap:26px}.shop-masthead-copy h1{font-size:clamp(66px,17vw,112px)}.shop-masthead-visual{min-height:260px;height:58vw;max-height:390px}.shop-stats{gap:12px;flex-wrap:wrap;font-size:6px}.shop-category-list{gap:8px}.shop-category-list button{min-height:122px;padding:14px}.shop-grid{gap:25px 10px}.collections-intro{padding:48px 0 34px}.collections-intro h1{font-size:clamp(66px,16vw,112px)}}
 @media(prefers-reduced-motion:reduce){[data-scroll-reveal],[data-scroll-reveal].is-revealed{opacity:1;transform:none;filter:none;transition:none;will-change:auto}.scroll-progress span{box-shadow:none}.shop-masthead-visual,.shop-masthead-visual video,.shop-category-list button,.shop-grid .card,.shop-grid .card-img .img,.edit-card,.studio-grid>div{transition:none}}
+/* Phone: full product visible in quick view, tidy quick-view button, light static logo */
+.hdr-logo-static{width:100%;height:auto;max-height:100%}
+@media(max-width:760px){
+ .quick-view-panel{grid-template-rows:auto auto;overflow-y:auto;overscroll-behavior:contain}
+ .quick-view-image{min-height:0;height:min(46svh,420px);background:var(--chip)}
+ .quick-view-image .img{min-height:0;height:100%;width:100%;object-fit:contain;background:var(--chip)}
+ .card-quick-view{bottom:auto;top:8px;left:6px}
+}
+@media(hover:none){.card-quick-view{bottom:auto;top:8px;left:6px}}

@@ -130,7 +130,7 @@ interface Props extends RigProps {
 
 export function Logo3D({ className, fov = 35, ...rig }: Props) {
   return (
-    <Canvas className={className} camera={{ position: [0, 0, 8], fov }} dpr={[1, 2]} gl={{ alpha: true, antialias: true }}>
+    <Canvas className={className} camera={{ position: [0, 0, 8], fov }} dpr={[1, 1.5]} gl={{ alpha: true, antialias: true }}>
       <ambientLight intensity={0.2} />
       <directionalLight position={[3, 4, 6]} intensity={1.2} />
       <Environment resolution={256}>

@@ -12,11 +12,13 @@ export function Img({
   className,
   style,
   alt = '',
+  sizes = '(max-width: 760px) 50vw, 400px',
 }: {
   src?: string
   className?: string
   style?: CSSProperties
   alt?: string
+  sizes?: string
 }) {
   if (!src) {
     return <div className={`img ${className ?? ''}`} style={style} />
@@ -24,6 +26,8 @@ export function Img({
   return (
     <img
       src={src}
+      srcSet={/^\/products\/.+\.webp$/.test(src) && !src.endsWith('-480.webp') ? `${src.replace(/\.webp$/, '-480.webp')} 480w, ${src} 850w` : undefined}
+      sizes={sizes}
       alt={alt}
       loading="lazy"
       decoding="async"

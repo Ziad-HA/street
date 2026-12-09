@@ -93,6 +93,7 @@ export default function App() {
   const pending = useRef<string | undefined>(undefined)
   const initialRouteRef = useRef(initialRoute)
   const appRef = useRef<HTMLDivElement>(null)
+  const [isPhone] = useState(() => window.matchMedia('(max-width: 760px)').matches)
   useScrollReveal(appRef)
 
   useEffect(() => {
@@ -276,6 +277,7 @@ export default function App() {
 
   // custom cursor follower
   useEffect(() => {
+    if (window.matchMedia('(hover: none)').matches) return
     let x = 0, y = 0, cx = 0, cy = 0, raf = 0
     const mv = (e: MouseEvent) => { x = e.clientX; y = e.clientY }
     const loop = () => {
@@ -513,7 +515,7 @@ export default function App() {
       <header className="hdr">
         <button className="mobile-menu-toggle" onClick={() => setMenu(true)} aria-label="Open navigation">☰</button>
       <div className="hdr-logo" onClick={() => go('hero')} aria-label="STREET home">
-          <LazyLogo3D pose={{ rx: 0.08, ry: 0, rz: 0, s: 1, x: 0, y: 0 }} scrollSpin fov={30} />
+          {isPhone ? <Logo className="hdr-logo-static" /> : <LazyLogo3D pose={{ rx: 0.08, ry: 0, rz: 0, s: 1, x: 0, y: 0 }} scrollSpin fov={30} />}
         </div>
         <nav>
           {NAV.map((n) => (
@@ -1072,7 +1074,7 @@ export default function App() {
         <div className="quick-view-scrim" role="presentation" onClick={() => setQuickView(null)}>
           <section className="quick-view-panel" role="dialog" aria-modal="true" aria-label={`Quick view ${quickView.name}`} onClick={(event) => event.stopPropagation()}>
             <button className="quick-view-close" type="button" onClick={() => setQuickView(null)} aria-label="Close quick view">{Icon.close}</button>
-            <div className="quick-view-image"><Img src={quickView.images[0]} /></div>
+            <div className="quick-view-image"><Img src={quickView.images[0]} sizes="(max-width: 760px) 100vw, 480px" /></div>
             <div className="quick-view-copy">
               <small>STREET / {quickView.category} / QUICK VIEW</small>
               <h2>{quickView.name}</h2>
