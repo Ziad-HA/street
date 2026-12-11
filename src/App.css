@@ -2153,3 +2153,9 @@ body.dark .complete-outfit-track .card .mini-bag{background:var(--accent);color:
   .checkout-totals p span,.checkout-totals footer>span{overflow-wrap:normal;white-space:nowrap}
   .checkout-totals footer strong{white-space:normal;font-size:clamp(18px,6vw,26px);line-height:1.05}
 }
+
+/* ENTER STORE: readable on bright footage on desktop too */
+@media(min-width:601px){
+  .enter{min-width:240px;min-height:54px;font-size:12px;background:rgba(8,8,8,.5);border-color:rgba(255,255,255,.85)}
+  .enter:hover{background:#fff}
+}
