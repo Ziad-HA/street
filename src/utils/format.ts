@@ -9,7 +9,7 @@ export const PRICE_RANGES: Record<Category, { min: number; max: number; default:
 }
 
 export const money = (n: number) =>
-  n > 0 ? `EGP ${Math.round(n).toLocaleString('en-EG')}` : 'PRICE UNAVAILABLE'
+  n > 0 ? `EGP ${Math.round(n).toLocaleString('en-EG')}` : 'COMING SOON'
 
 export const moneyValue = (n: number) => `EGP ${Math.round(n).toLocaleString('en-EG')}`
 

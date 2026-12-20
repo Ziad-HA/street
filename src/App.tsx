@@ -404,7 +404,7 @@ export default function App() {
 
   const add = (p: Product, size: string, q = 1) => {
     const alreadyInBag = cart.find((item) => item.product.id === p.id && item.size === size)?.qty ?? 0
-    if (p.soldOut || (p.stockBySize && (p.stockBySize[size] ?? 0) < alreadyInBag + q)) return
+    if (p.price <= 0 || p.soldOut || (p.stockBySize && (p.stockBySize[size] ?? 0) < alreadyInBag + q)) return
     setCart((c) => {
       const i = c.findIndex((x) => x.product.id === p.id && x.size === size)
       if (i > -1) return c.map((x, k) => (k === i ? { ...x, qty: x.qty + q } : x))
@@ -488,7 +488,7 @@ export default function App() {
           ))}
         </div>
       )}
-      <button className="mini-bag" disabled={p.soldOut} onClick={() => add(p, p.sizes[0])} aria-label="Add to bag">
+      <button className="mini-bag" disabled={p.soldOut || p.price <= 0} onClick={() => add(p, p.sizes[0])} aria-label={p.price <= 0 ? `${p.name} coming soon` : "Add to bag"}>
         {Icon.bag}
       </button>
     </article>
@@ -723,7 +723,7 @@ export default function App() {
                   />
                   <div className="edit-card-products">
                     {catalogProducts.filter((product) => product.category === edit.cat).slice(1, 3).map((product) => (
-                      <Img key={product.id} src={product.images[0]} className="edit-card-product-image" />
+                      <Img key={product.id} src={product.images[0]} className="edit-card-product-image" alt={product.name} />
                     ))}
                   </div>
                   <span>STREET / COLLECTION {String(index + 1).padStart(2, '0')}</span>
@@ -777,7 +777,7 @@ export default function App() {
               <div className="product-gallery-track">
                 {[...active.images, ...active.images].map((im, i) => (
                   <div className="product-gallery-item" key={`${active.id}-gallery-${i}`}>
-                    <Img src={im} className="g-img" />
+                    <Img src={im} className="g-img" alt={active.name} />
                   </div>
                 ))}
               </div>
@@ -798,7 +798,7 @@ export default function App() {
               </div>
               {sizeGuideOpen && <div className="size-guide"><b>SIZE GUIDE</b><p>Compare these with a similar item you own. Verified garment measurements will be added when available.</p><div className="size-guide-table"><span>SIZE</span><span>CHEST</span><span>LENGTH</span>{active.sizes.map((size) => <Fragment key={size}><span>{size}</span><span>—</span><span>—</span></Fragment>)}</div></div>}
               <div className="product-quantity"><label>QUANTITY</label><div className="qty"><button onClick={() => setQty(Math.max(1, qty - 1))}>−</button><span>{qty}</span><button disabled={Boolean(active.stockBySize && qty >= (active.stockBySize[sizeSel] ?? 0))} onClick={() => setQty(qty + 1)}>+</button></div></div>
-              <button className="product-add" disabled={active.soldOut || Boolean(active.stockBySize && (active.stockBySize[sizeSel] ?? 0) < qty)} onClick={() => add(active, sizeSel, qty)}>{active.soldOut ? 'SOLD OUT' : 'ADD TO BAG'} <span>{catalogReady ? money(active.price) : 'LOADING…'}</span></button>
+              <button className="product-add" disabled={active.price <= 0 || active.soldOut || Boolean(active.stockBySize && (active.stockBySize[sizeSel] ?? 0) < qty)} onClick={() => add(active, sizeSel, qty)}>{active.soldOut ? 'SOLD OUT' : active.price <= 0 ? 'COMING SOON' : 'ADD TO BAG'} <span>{catalogReady ? money(active.price) : 'LOADING…'}</span></button>
               <div className="product-specific-details">
                 <small>ABOUT THIS PIECE</small>
                 <p>{active.details.length ? active.details.join(' ') : 'A considered STREET essential, selected for everyday styling.'}</p>
@@ -940,7 +940,7 @@ export default function App() {
           <div className="utility-heading"><small>THE LATEST ADDITIONS</small><h1>NEW<br/><span>ARRIVALS.</span></h1><p>Fresh pieces entering the STREET rotation.</p></div>
           {catalogProducts[0] && (
             <button className="drop-feature" onClick={() => openProduct(catalogProducts[0])}>
-              <Img src={catalogProducts[0].images[0]} className="drop-feature-image" />
+              <Img src={catalogProducts[0].images[0]} className="drop-feature-image" alt={catalogProducts[0].name} />
               <span className="drop-feature-kicker">STREET / NEW DROP / 001</span>
               <span className="drop-feature-copy"><small>JUST LANDED</small><b>{catalogProducts[0].name}</b><i>DISCOVER THE DROP ↗</i></span>
             </button>
@@ -965,7 +965,7 @@ export default function App() {
           <div className="utility-heading"><small>THE WAY WE SEE IT</small><h1>THE<br/><span>LOOKBOOK.</span></h1><p>Pieces are only the beginning. Build a look, make it personal, wear it your way.</p></div>
           <div className="lookbook-grid">
             {catalogProducts.filter((p)=>['PANTS','JACKETS','HOODIES','T-SHIRTS'].includes(p.category)).slice(0,6).map((p,i)=>(
-              <button className="lookbook-tile" key={p.id} onClick={()=>openProduct(p)}><Img src={p.images[0]}/><span>STREET / FRAME {String(i+1).padStart(2,'0')}</span><b>{p.name}</b><i>DISCOVER PIECE ↗</i></button>
+              <button className="lookbook-tile" key={p.id} onClick={()=>openProduct(p)}><Img src={p.images[0]} alt={p.name}/><span>STREET / FRAME {String(i+1).padStart(2,'0')}</span><b>{p.name}</b><i>DISCOVER PIECE ↗</i></button>
             ))}
           </div>
           {footer()}
@@ -979,12 +979,12 @@ export default function App() {
           <div className="outfit-builder">
             <div className="outfit-preview">
               <small>YOUR COMBINATION / LIVE PREVIEW</small>
-              <div className="outfit-preview-pieces">{[outfitBottom,outfitTop].map((id)=>{const p=catalogProducts.find((item)=>item.id===id);return p?<button key={id} onClick={()=>openProduct(p)}><Img src={p.images[0]}/><b>{p.name}</b></button>:null})}</div>
+              <div className="outfit-preview-pieces">{[outfitBottom,outfitTop].map((id)=>{const p=catalogProducts.find((item)=>item.id===id);return p?<button key={id} onClick={()=>openProduct(p)}><Img src={p.images[0]} alt={p.name}/><b>{p.name}</b></button>:null})}</div>
               <span>STREET / STYLE IT YOUR WAY</span>
             </div>
             <div className="outfit-choices">
-              <section><h2>01 / CHOOSE YOUR BOTTOM</h2><div>{catalogProducts.filter((p)=>p.category==='PANTS').map((p)=><button className={outfitBottom===p.id?'selected':''} key={p.id} onClick={()=>setOutfitBottom(p.id)}><Img src={p.images[0]}/><span>{p.name}</span></button>)}</div></section>
-              <section><h2>02 / CHOOSE YOUR TOP</h2><div>{catalogProducts.filter((p)=>['HOODIES','JACKETS','T-SHIRTS'].includes(p.category)).map((p)=><button className={outfitTop===p.id?'selected':''} key={p.id} onClick={()=>setOutfitTop(p.id)}><Img src={p.images[0]}/><span>{p.name}</span></button>)}</div></section>
+              <section><h2>01 / CHOOSE YOUR BOTTOM</h2><div>{catalogProducts.filter((p)=>p.category==='PANTS').map((p)=><button className={outfitBottom===p.id?'selected':''} key={p.id} onClick={()=>setOutfitBottom(p.id)}><Img src={p.images[0]} alt={p.name}/><span>{p.name}</span></button>)}</div></section>
+              <section><h2>02 / CHOOSE YOUR TOP</h2><div>{catalogProducts.filter((p)=>['HOODIES','JACKETS','T-SHIRTS'].includes(p.category)).map((p)=><button className={outfitTop===p.id?'selected':''} key={p.id} onClick={()=>setOutfitTop(p.id)}><Img src={p.images[0]} alt={p.name}/><span>{p.name}</span></button>)}</div></section>
             </div>
           </div>
           {footer()}
@@ -1074,7 +1074,7 @@ export default function App() {
         <div className="quick-view-scrim" role="presentation" onClick={() => setQuickView(null)}>
           <section className="quick-view-panel" role="dialog" aria-modal="true" aria-label={`Quick view ${quickView.name}`} onClick={(event) => event.stopPropagation()}>
             <button className="quick-view-close" type="button" onClick={() => setQuickView(null)} aria-label="Close quick view">{Icon.close}</button>
-            <div className="quick-view-image"><Img src={quickView.images[0]} sizes="(max-width: 760px) 100vw, 480px" /></div>
+            <div className="quick-view-image"><Img src={quickView.images[0]} sizes="(max-width: 760px) 100vw, 480px" alt={quickView.name} /></div>
             <div className="quick-view-copy">
               <small>STREET / {quickView.category} / QUICK VIEW</small>
               <h2>{quickView.name}</h2>
@@ -1082,7 +1082,7 @@ export default function App() {
               <span className="quick-view-rule" />
               <label>SELECT SIZE</label>
               <div className="quick-view-sizes">{quickView.sizes.map((size) => <button type="button" key={size} disabled={Boolean(quickView.stockBySize && (quickView.stockBySize[size] ?? 0) <= 0)} className={quickViewSize === size ? 'on' : ''} onClick={() => setQuickViewSize(size)}>{size}</button>)}</div>
-              <button className="quick-view-add" type="button" disabled={quickView.soldOut || !quickViewSize || Boolean(quickView.stockBySize && (quickView.stockBySize[quickViewSize] ?? 0) <= 0)} onClick={() => { add(quickView, quickViewSize); setQuickView(null) }}>{quickView.soldOut ? 'SOLD OUT' : 'ADD TO BAG'} <span>{money(quickView.price)}</span></button>
+              <button className="quick-view-add" type="button" disabled={quickView.price <= 0 || quickView.soldOut || !quickViewSize || Boolean(quickView.stockBySize && (quickView.stockBySize[quickViewSize] ?? 0) <= 0)} onClick={() => { add(quickView, quickViewSize); setQuickView(null) }}>{quickView.soldOut ? 'SOLD OUT' : quickView.price <= 0 ? 'COMING SOON' : 'ADD TO BAG'} <span>{money(quickView.price)}</span></button>
               <button className="quick-view-details" type="button" onClick={() => { const product = quickView; setQuickView(null); openProduct(product) }}>VIEW FULL PRODUCT DETAILS ↗</button>
             </div>
           </section>
@@ -1100,7 +1100,7 @@ export default function App() {
           {cart.length === 0 && <p className="empty">Your cart is empty.</p>}
           {cart.map((it, i) => (
             <div className="d-item" key={`${it.product.id}${it.size}`}>
-              <Img src={it.product.images[0]} className="d-th" />
+              <Img src={it.product.images[0]} className="d-th" alt={it.product.name} />
               <div>
                 <b>{it.product.name}</b>
                 <small>{it.size} / {it.product.color === '#1b1a8a' ? 'NAVY' : 'BLACK'} / COTTON</small>
