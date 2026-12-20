@@ -1,4 +1,4 @@
-import { Fragment, Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ANNOUNCEMENTS, ASSETS } from './config'
 import { CATEGORIES, PRODUCTS } from './data'
@@ -50,6 +50,15 @@ function PeelSticker({ label, soldOut }: { label: string; soldOut?: boolean }) {
       <span className="peel-fold" aria-hidden="true" />
     </button>
   )
+}
+
+// Instant jump to top on page change. html{scroll-behavior:smooth} would
+// otherwise turn window.scrollTo(0,0) into a long animated scroll up from
+// the footer, so the new page appears to open at the bottom.
+function scrollToTopInstant() {
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  document.documentElement.scrollTop = 0
+  document.body.scrollTop = 0
 }
 
 export default function App() {
@@ -122,6 +131,15 @@ export default function App() {
   const appRef = useRef<HTMLDivElement>(null)
   const [isPhone] = useState(() => window.matchMedia('(max-width: 760px)').matches)
   useScrollReveal(appRef)
+
+  // Every page change opens at the top (unless an in-page anchor was asked for).
+  useLayoutEffect(() => {
+    if (pending.current) return
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    scrollToTopInstant()
+    const frame = requestAnimationFrame(scrollToTopInstant)
+    return () => cancelAnimationFrame(frame)
+  }, [page])
 
   useEffect(() => {
     if (!quickView) return
@@ -224,7 +242,7 @@ export default function App() {
       setMenu(false)
       setSearch(false)
       setCartOpen(false)
-      window.scrollTo(0, 0)
+      scrollToTopInstant()
     }
     window.addEventListener('popstate', syncRoute)
     return () => window.removeEventListener('popstate', syncRoute)
@@ -388,9 +406,9 @@ export default function App() {
     const nextPath = pathForPage(p, category)
     if (window.location.pathname !== nextPath) window.history.pushState({}, '', nextPath)
     setPage(p)
-    window.scrollTo(0, 0)
+    scrollToTopInstant()
     requestAnimationFrame(() => {
-      if (pending.current) document.getElementById(pending.current)?.scrollIntoView({ behavior: 'smooth' })
+      if (pending.current) { document.getElementById(pending.current)?.scrollIntoView({ behavior: 'smooth' }); pending.current = undefined }
     })
   }
 
@@ -403,7 +421,7 @@ export default function App() {
     setSearch(false)
     window.history.pushState({}, '', `/product/${productSlug(p.name)}`)
     setPage('product')
-    window.scrollTo(0, 0)
+    scrollToTopInstant()
   }
   const openCollection = (c: Category) => {
     setCategory(c)
@@ -411,7 +429,7 @@ export default function App() {
     setSearch(false)
     window.history.pushState({}, '', `/collections/${encodeURIComponent(c.toLowerCase())}`)
     setPage('collection')
-    window.scrollTo(0, 0)
+    scrollToTopInstant()
   }
 
   const [galleryPaused, setGalleryPaused] = useState(false)
