@@ -18,18 +18,45 @@ import { pathForPage, productSlug, routeFromLocation } from './utils/routing'
 import { Img, LazyLogo3D, Logo, Pay, RotatingProductImage } from './components/Shared'
 import { Icon } from './components/icons'
 import { useScrollReveal } from './useScrollReveal'
+import ScrollHero from './ScrollHero'
 
 const AdminPage = lazy(() => import('./pages/AdminPage'))
 const AccountPage = lazy(() => import('./pages/AccountPage'))
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage'))
 const LegalPages = lazy(() => import('./pages/LegalPages'))
 
+
+// Peelable price sticker (own implementation): the dark face folds back from
+// the bottom-right corner on hover (desktop) or tap (mobile), revealing the
+// price / COMING SOON printed underneath in acid lime.
+function PeelSticker({ label, soldOut }: { label: string; soldOut?: boolean }) {
+  const [peeled, setPeeled] = useState(false)
+  return (
+    <button
+      type="button"
+      className={`peel-sticker${peeled ? ' is-peeled' : ''}${soldOut ? ' is-sold' : ''}`}
+      aria-pressed={peeled}
+      aria-label={peeled ? `Hide price: ${label}` : `Peel sticker to reveal: ${label}`}
+      onClick={(e) => { e.stopPropagation(); setPeeled((v) => !v) }}
+    >
+      <span className="peel-under" aria-hidden="true">
+        <small>{soldOut ? 'STREET / GONE' : label === 'COMING SOON' ? 'STREET / DROP' : 'STREET / PRICE'}</small>
+        <b>{label}</b>
+      </span>
+      <span className="peel-face" aria-hidden="true">
+        <small>STREET</small>
+        <b>PEEL ME</b>
+      </span>
+      <span className="peel-fold" aria-hidden="true" />
+    </button>
+  )
+}
+
 export default function App() {
   const initialRoute = routeFromLocation()
   const [catalogProducts, setCatalogProducts] = useState<Product[]>(PRODUCTS)
   const [catalogReady, setCatalogReady] = useState(false)
   const [page, setPage] = useState<Page>(initialRoute.page)
-  const [scene, setScene] = useState(0)
   const [menu, setMenu] = useState(false)
   const [search, setSearch] = useState(false)
   const [query, setQuery] = useState('')
@@ -358,7 +385,6 @@ export default function App() {
     setSearch(false)
     setCartOpen(false)
     pending.current = anchor
-    if (p === 'hero') setScene(0)
     const nextPath = pathForPage(p, category)
     if (window.location.pathname !== nextPath) window.history.pushState({}, '', nextPath)
     setPage(p)
@@ -474,6 +500,7 @@ export default function App() {
             {p.images[1] && <Img src={p.images[1]} className="card-image-hover" alt={p.name} />}
           </>
         )}
+        <PeelSticker label={p.soldOut ? 'SOLD OUT' : money(p.price)} soldOut={p.soldOut} />
       </div>
       <button className="card-quick-view" type="button" onClick={() => showQuickView(p)}>QUICK VIEW <span>↗</span></button>
       <div className="dots"><i className="on" /><i /></div>
@@ -632,30 +659,14 @@ export default function App() {
       )}
 
       {page === 'hero' && (
-        <section className="hero">
-          {(() => {
-            const sceneAsset = ASSETS.scenes[scene] || ASSETS.introVideo
-            return /\.(mp4|webm)$/i.test(sceneAsset) ? (
-              <video className="hero-bg" src={sceneAsset} autoPlay loop muted playsInline preload="auto" />
-            ) : (
-              <Img className="hero-bg" src={sceneAsset} />
-            )
-          })()}
+        <ScrollHero>
           <button className={`burger ${menu ? 'hide' : ''}`} onClick={() => setMenu(true)} aria-label="Menu"><i /><i /><i /></button>
-          <div className="scene-dots">
-            {[0, 1, 2, 3].map((i) => (
-              <button key={i} className={scene === i ? 'on' : ''} onClick={() => setScene(i)} aria-label={`Scene ${i + 1}`} />
-            ))}
-          </div>
           <div className="hero-top">
             <Logo className="hero-logo" />
             <small>{dateStr} · {timeStr}</small>
           </div>
-          <div className="hero-center-logo" aria-label="STREET logo">
-            <LazyLogo3D pose={{ rx: 0, ry: 0, rz: 0, s: 1, x: 0, y: 0 }} spin={0.85} fov={30} />
-          </div>
           <button className="enter" onClick={() => go('store')}>ENTER STORE</button>
-        </section>
+        </ScrollHero>
       )}
 
       {page !== 'intro' && page !== 'hero' && header()}

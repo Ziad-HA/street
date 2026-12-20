@@ -2159,3 +2159,53 @@ body.dark .complete-outfit-track .card .mini-bag{background:var(--accent);color:
   .enter{min-width:240px;min-height:54px;font-size:12px;background:rgba(8,8,8,.5);border-color:rgba(255,255,255,.85)}
   .enter:hover{background:#fff}
 }
+
+/* Scroll-frame hero (GSAP scrub, UMBRA pattern) */
+.scroll-hero{position:relative;height:380vh;background:#080a0d;color:#fff}
+.scroll-hero-sticky{position:sticky;top:0;height:100svh;overflow:hidden}
+.scroll-hero-canvas{position:absolute;inset:0;width:100%;height:100%}
+.scroll-hero-shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,transparent 40%,rgba(8,10,13,.55) 100%),linear-gradient(180deg,rgba(8,10,13,.45),transparent 30%,transparent 62%,rgba(8,10,13,.75));pointer-events:none}
+.scroll-hero-caption{position:absolute;left:6vw;bottom:16svh;z-index:4;opacity:0;pointer-events:none;max-width:80vw}
+.scroll-hero-caption small{display:block;font-size:11px;letter-spacing:.32em;color:#c8ff36;margin-bottom:10px}
+.scroll-hero-caption strong{display:block;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(52px,9vw,128px);line-height:.88;letter-spacing:.01em;text-shadow:0 4px 40px rgba(0,0,0,.7)}
+.scroll-hero-progress{position:absolute;left:6vw;right:6vw;bottom:7svh;height:2px;background:rgba(255,255,255,.16);z-index:4}
+.scroll-hero-progress span{display:block;height:100%;background:#c8ff36;transform:scaleX(0);transform-origin:left}
+.scroll-hero .enter{z-index:6}
+@media (max-width:768px){
+  .scroll-hero{height:260vh}
+  .scroll-hero-caption{left:6vw;bottom:19svh}
+  .scroll-hero-caption strong{font-size:clamp(46px,15vw,72px)}
+  .scroll-hero-progress{bottom:9svh}
+}
+@media (prefers-reduced-motion:reduce){
+  .scroll-hero{height:100svh}
+}
+
+/* Peelable sticker on product cards (own code, no library) */
+.card-img{position:relative}
+.peel-sticker{position:absolute;left:8px;bottom:8px;z-index:4;width:108px;height:50px;transform:rotate(-3deg);filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));cursor:pointer;-webkit-tap-highlight-color:transparent}
+.peel-sticker:focus-visible{outline:2px solid #c8ff36;outline-offset:3px}
+.peel-under,.peel-face,.peel-fold{position:absolute;inset:0;transition:clip-path .45s cubic-bezier(.22,1,.36,1)}
+.peel-under{background:#c8ff36;color:#080a0d;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;padding:5px 8px;text-align:right}
+.peel-under small{font-size:6.5px;font-weight:700;letter-spacing:.22em;color:#080a0d;opacity:.65}
+.peel-under b{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:21px;line-height:.95;letter-spacing:.02em;white-space:nowrap}
+.peel-sticker.is-sold .peel-under{background:#f2f0eb}
+.peel-face{background:#0d0f12;color:#f5f7fa;border:1px solid rgba(200,255,54,.55);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:5px 9px;text-align:left;clip-path:polygon(0 0,100% 0,100% 84%,84% 100%,0 100%)}
+.peel-face small{font-size:6.5px;font-weight:700;letter-spacing:.3em;color:#c8ff36}
+.peel-face b{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:19px;line-height:1;letter-spacing:.06em}
+.peel-fold{background:linear-gradient(315deg,#e8ffb0 0%,#c8ff36 38%,#7d9b22 72%,#42540f 100%);clip-path:polygon(100% 84%,84% 100%,84% 84%)}
+@media(hover:hover){
+  .peel-sticker:hover .peel-face{clip-path:polygon(0 0,100% 0,100% 62%,62% 100%,0 100%)}
+  .peel-sticker:hover .peel-fold{clip-path:polygon(100% 62%,62% 100%,62% 62%)}
+}
+.peel-sticker.is-peeled .peel-face,.peel-sticker.is-peeled:hover .peel-face{clip-path:polygon(0 0,100% 0,100% 16%,16% 100%,0 100%)}
+.peel-sticker.is-peeled .peel-fold,.peel-sticker.is-peeled:hover .peel-fold{clip-path:polygon(100% 16%,16% 100%,16% 16%)}
+@media(max-width:640px){
+  .peel-sticker{width:96px;height:46px;left:6px;bottom:6px}
+  .peel-under b{font-size:18px}
+  .peel-face b{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){
+  .peel-under,.peel-face,.peel-fold{transition:none}
+  .peel-sticker{transform:none}
+}
