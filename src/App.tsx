@@ -342,8 +342,8 @@ export default function App() {
 
   useEffect(() => {
     const pageNames: Record<Page, string> = {
-      intro: 'STREET',
-      hero: 'STREET',
+      intro: 'STREET — Everyday Streetwear',
+      hero: 'STREET — Everyday Streetwear',
       store: 'Shop - STREET',
       collections: 'Collections - STREET',
       collection: `${category} - STREET`,
@@ -377,7 +377,7 @@ export default function App() {
       product: `Discover ${active.name} from STREET. View product images, available sizes and details.`,
       help: 'Find answers about STREET orders, payment, stock, accounts and product reviews.',
     }
-    document.title = pageNames[page] ?? 'STREET'
+    document.title = pageNames[page] ?? 'STREET — Everyday Streetwear'
     let description = document.querySelector<HTMLMetaElement>('meta[name="description"]')
     if (!description) { description = document.createElement('meta'); description.name = 'description'; document.head.appendChild(description) }
     description.content = descriptions[page] ?? 'STREET is an independent streetwear project built around movement, utility and personal expression.'
